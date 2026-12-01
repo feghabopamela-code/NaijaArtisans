@@ -1,0 +1,1096 @@
+# MASTER DEVELOPMENT PROMPT: BUILD NAIJAARTISANS FULL-STACK WEBSITE
+
+Act as a senior full-stack software engineer, UI/UX designer, database architect, Firebase developer, cybersecurity specialist and product designer.
+
+Your task is to design and develop a complete, production-oriented, responsive, multipage full-stack web application called **NAIJAARTISANS**.
+
+This must be a functional application with a real backend, real database integration, user authentication, role-based dashboards, secure data access and working features.
+
+Do not create only a landing page, static HTML website, frontend mockup or non-functional prototype.
+
+Do not use LocalStorage as a replacement for the actual backend or database. Do not use hardcoded sample data as the permanent source of application records. If demo data is required for development, clearly separate it from real user data.
+
+---
+
+# 1. PROJECT IDENTITY
+
+**Website Name:** NaijaArtisans
+
+**Tagline:** Find Skilled Artisans Around You, Anytime, Anywhere.
+
+**Initial Target Market:** Port Harcourt, Rivers State, Nigeria.
+
+**Future Market:** All states and major cities in Nigeria.
+
+**Website Purpose:**
+
+NaijaArtisans connects customers with skilled artisans in their neighbourhoods and across Nigeria.
+
+Artisans should be able to register, create professional profiles, upload photographs of their work, provide their skills and locations, and submit their profiles for administrator approval.
+
+Customers should be able to search for artisans by occupation, service category and location, view approved profiles, save favourites and contact artisans directly through telephone calls or WhatsApp.
+
+Administrators must review and approve artisan applications before the profiles become publicly visible.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+Build the application using the following technologies:
+
+## Frontend
+- React
+- TypeScript
+- HTML5
+- CSS3
+- Tailwind CSS or an equivalent consistent styling system
+- React Router for navigation
+- Lucide React icons
+- Reusable components
+- Responsive layouts
+
+## Backend and Database
+Use Firebase services:
+
+- Firebase Authentication for user registration, login and password reset.
+- Cloud Firestore for application data.
+- Firebase Storage for profile photographs and portfolio images.
+- Firestore Security Rules for database permissions.
+- Firebase Storage Security Rules for file access.
+- Firebase Cloud Functions or another trusted server-side environment for privileged actions where required.
+
+Use the Firebase modular SDK.
+
+Keep all environment variables and sensitive configuration separate from source code.
+
+Never place Firebase Admin SDK credentials, private keys or service account files inside frontend code.
+
+If Firebase configuration has not been provided, create a clearly documented configuration file and environment variable example. Do not pretend that Firebase is connected until valid credentials have been configured and tested.
+
+---
+
+# 3. APPLICATION ARCHITECTURE
+
+Build the application with separate public pages and three distinct dashboard environments.
+
+The three user roles are:
+
+1. Administrator
+2. Artisan
+3. Customer
+
+Use role-based access control.
+
+Each role must have a separate dashboard layout, sidebar, navigation structure and permissions.
+
+Use protected routes and enforce permissions in the backend and database security rules, not merely by hiding frontend links.
+
+## Public Routes
+
+Create the following routes:
+
+- `/` – Homepage
+- `/find-artisans` – Search and directory
+- `/categories` – Service categories
+- `/artisan/:id` – Artisan public profile
+- `/about` – About NaijaArtisans
+- `/contact` – Contact page
+- `/faq` – Frequently asked questions
+- `/login` – Login
+- `/register` – Registration
+- `/privacy-policy` – Privacy policy
+- `/terms` – Terms and conditions
+
+## Artisan Routes
+
+- `/artisan/dashboard`
+- `/artisan/profile`
+- `/artisan/portfolio`
+- `/artisan/services`
+- `/artisan/application-status`
+- `/artisan/notifications`
+- `/artisan/settings`
+
+## Customer Routes
+
+- `/customer/dashboard`
+- `/customer/saved-artisans`
+- `/customer/reviews`
+- `/customer/reports`
+- `/customer/notifications`
+- `/customer/profile`
+- `/customer/settings`
+
+## Administrator Routes
+
+- `/admin/dashboard`
+- `/admin/applications`
+- `/admin/artisans`
+- `/admin/customers`
+- `/admin/categories`
+- `/admin/reviews`
+- `/admin/reports`
+- `/admin/featured-artisans`
+- `/admin/announcements`
+- `/admin/analytics`
+- `/admin/settings`
+
+Every route must render its own appropriate page.
+
+Do not build the entire website as one long scrolling page.
+
+A React application with multiple routes is acceptable and should provide a complete multipage experience.
+
+---
+
+# 4. HOMEPAGE DESIGN
+
+Create a premium, modern, attractive and professional homepage.
+
+The design should immediately communicate that NaijaArtisans helps people find skilled professionals near them.
+
+## Header
+
+Include:
+
+- NaijaArtisans logo and name.
+- Home.
+- Find Artisans.
+- Categories.
+- About Us.
+- Contact.
+- Login.
+- Register as an Artisan.
+
+Use a responsive mobile navigation menu.
+
+## Hero Section
+
+Display the headline:
+
+**Find Skilled Artisans Around You, Anytime, Anywhere.**
+
+Supporting text:
+
+"Looking for a reliable electrician, plumber, carpenter, mechanic, tailor or other skilled professional? NaijaArtisans helps you discover artisans within your neighbourhood and connect with them directly."
+
+Include a prominent search interface with:
+
+- What service are you looking for?
+- Select a category.
+- Select a state.
+- Select an LGA.
+- Select a city or neighbourhood.
+- Search button.
+
+Add two clear calls to action:
+
+- Find an Artisan
+- Join as an Artisan
+
+Use professional images showing skilled Nigerian professionals at work. Use suitable royalty-free or generated visual assets where available. Do not use images that falsely imply an individual is a verified artisan on the platform.
+
+## Popular Categories
+
+Display attractive category cards for:
+
+- Electrical Services
+- Plumbing
+- Carpentry
+- Building and Construction
+- Painting
+- Automobile Services
+- AC and Refrigeration
+- Cleaning Services
+- Fashion and Beauty
+- Welding
+- Gardening
+- Other Services
+
+Each category card should link to the artisan directory with the relevant category filter applied.
+
+## Featured Artisans
+
+Display approved and active featured artisans from Firestore.
+
+Each card should show:
+
+- Profile photograph.
+- Artisan name.
+- Primary occupation.
+- Location.
+- Experience, if provided.
+- Rating, if available and based on valid reviews.
+- Profile details button.
+- Call button.
+- WhatsApp button.
+
+Never display pending, rejected or suspended artisans.
+
+If no featured artisans exist, display a helpful empty state rather than inventing records.
+
+## How It Works
+
+Show three steps:
+
+1. Search for a Service.
+2. Find an Artisan.
+3. Contact the Artisan.
+
+Include a section explaining how artisans can register and reach more customers.
+
+## Footer
+
+Include:
+- About NaijaArtisans.
+- Quick links.
+- Artisan registration.
+- Contact information.
+- Privacy policy.
+- Terms and conditions.
+- Social media links, only when real links are configured.
+- Copyright notice.
+
+---
+
+# 5. ARTISAN REGISTRATION
+
+Build a complete artisan registration and onboarding process.
+
+An artisan should be able to register using:
+
+- Full name.
+- Email address.
+- Phone number.
+- Password.
+- Confirm password.
+
+Use Firebase Authentication.
+
+After account creation, allow the artisan to complete their professional profile.
+
+## Artisan Profile Form
+
+Required fields should include:
+
+- Full name.
+- Phone number.
+- WhatsApp number.
+- Email.
+- Primary occupation.
+- Additional skills.
+- Years of experience.
+- Short professional description.
+- State.
+- Local Government Area.
+- City or town.
+- Neighbourhood.
+- Street or area description, where appropriate.
+- Profile photograph.
+- Portfolio photographs, where available.
+
+Allow the artisan to review the information before submitting.
+
+Validate required fields and file uploads.
+
+Show clear loading, success and error messages.
+
+## Important Approval Rule
+
+When an artisan submits a new profile:
+
+- Set `approvalStatus` to `pending`.
+- Set the account's profile submission status appropriately.
+- Save the application in Firestore.
+- Make it available to administrators.
+- Do not display it in public search.
+- Do not allow the artisan to change their own approval status.
+
+Show the artisan a message:
+
+"Your profile has been submitted successfully and is awaiting administrator approval. You will be notified when your application has been reviewed."
+
+---
+
+# 6. ARTISAN DASHBOARD
+
+Create a professional dashboard with a separate sidebar.
+
+## Dashboard Overview
+
+Display:
+
+- Welcome message.
+- Profile completion status.
+- Application approval status.
+- Profile views, if real view tracking is implemented.
+- Contact clicks, if real contact tracking is implemented.
+- Notifications.
+- Quick actions.
+
+## My Profile
+
+Allow artisans to:
+
+- View their submitted profile.
+- Edit their information.
+- Update their skills.
+- Change their service description.
+- Update their location.
+- Update their contact information.
+- Upload or change their profile picture.
+
+Any material changes that require reapproval must follow a clearly defined moderation process. Do not automatically expose unreviewed changes where this could compromise profile integrity.
+
+## Portfolio
+
+Allow artisans to upload and manage photographs of completed work.
+
+Use Firebase Storage.
+
+Validate:
+- Image formats.
+- Maximum file size.
+- Ownership.
+- Upload permissions.
+
+## Application Status
+
+Show the correct application status:
+
+- Pending.
+- Approved.
+- Rejected.
+- Suspended.
+
+If rejected, display the administrator's rejection reason.
+
+Provide a button to edit and resubmit a rejected application.
+
+If suspended, display an appropriate notice and prevent the profile from appearing publicly.
+
+## Availability
+
+Allow artisans to select an availability status such as:
+
+- Available.
+- Busy.
+- Unavailable.
+
+Only allow users to change fields they are authorised to manage.
+
+---
+
+# 7. CUSTOMER REGISTRATION AND DASHBOARD
+
+Customers should be able to browse approved artisans without registering.
+
+However, customers should create accounts to use personalised features such as saving artisans, managing reports and submitting reviews.
+
+## Customer Registration
+
+Collect:
+
+- Full name.
+- Email address.
+- Phone number.
+- Password.
+- Confirm password.
+
+Use Firebase Authentication.
+
+Assign the customer role securely through the registration process. Never allow users to choose the administrator role.
+
+## Customer Dashboard
+
+Display:
+
+- Welcome message.
+- Recently viewed artisans, only if actual history tracking is implemented.
+- Saved artisans.
+- Recent reviews.
+- Notifications.
+- Quick search.
+
+## Saved Artisans
+
+Allow customers to save and remove artisans from their favourites.
+
+Save these records in Firestore and associate them with the authenticated customer.
+
+Customers must not be able to access another customer's saved list.
+
+## Reviews and Ratings
+
+Allow eligible customers to submit ratings and written reviews.
+
+Provide:
+- Star rating from 1 to 5.
+- Review text.
+- Submission date.
+- Moderation status.
+
+Do not allow users to review themselves.
+
+Prevent duplicate reviews for the same artisan where the review policy requires one review per customer.
+
+Use moderation to manage inappropriate or abusive content.
+
+Do not fabricate ratings or review counts.
+
+## Reports
+
+Allow customers to report suspicious or inappropriate artisan profiles.
+
+Collect:
+- Artisan being reported.
+- Report reason.
+- Description.
+- Date.
+
+Store reports in Firestore for administrator review.
+
+---
+
+# 8. FIND ARTISANS DIRECTORY
+
+Build a fully functional search and discovery page.
+
+Customers should be able to search by:
+
+- Artisan name.
+- Occupation.
+- Additional skill.
+- Category.
+- State.
+- LGA.
+- City.
+- Neighbourhood.
+
+Allow multiple filters to work together.
+
+Include:
+
+- Search bar.
+- Category dropdown.
+- State dropdown.
+- LGA dropdown.
+- City or neighbourhood filter.
+- Availability filter.
+- Clear filters button.
+- Sort options.
+- Pagination or efficient result loading.
+
+Prioritise exact neighbourhood matches where possible.
+
+Only retrieve public profiles where:
+
+`approvalStatus == "approved"`
+
+and the artisan account/profile is active and not suspended.
+
+Provide useful loading, no-results and error states.
+
+Never return private customer information in public search results.
+
+---
+
+# 9. ARTISAN PUBLIC PROFILE PAGE
+
+Each approved artisan should have an individual public profile.
+
+Display:
+
+- Profile photograph.
+- Full name.
+- Main occupation.
+- Additional skills.
+- Professional description.
+- Years of experience.
+- Location.
+- Portfolio photographs.
+- Availability.
+- Ratings and reviews, when available.
+- Telephone contact button.
+- WhatsApp contact button.
+- Report profile option.
+
+Telephone buttons should use appropriate `tel:` links.
+
+WhatsApp buttons should use properly formatted international Nigerian phone numbers and a WhatsApp link.
+
+Do not display private email addresses unless the artisan has explicitly chosen to make them public.
+
+If a profile is pending, rejected or suspended, it must not be publicly accessible.
+
+---
+
+# 10. ADMINISTRATOR DASHBOARD
+
+Build a separate and professional administrator control panel.
+
+This is one of the most important parts of the application.
+
+Only authorised administrator accounts should access administrator pages and operations.
+
+## Admin Overview
+
+Show real statistics retrieved from Firestore:
+
+- Total users.
+- Total artisans.
+- Total customers.
+- Pending applications.
+- Approved artisans.
+- Rejected applications.
+- Suspended artisans.
+- Total reviews.
+- Open reports.
+
+Do not use invented statistics.
+
+If the database is empty, display zero and helpful empty states.
+
+## Application Management
+
+Create a dedicated application review page.
+
+Display a table or list of submitted applications with:
+
+- Artisan name.
+- Occupation.
+- Location.
+- Submission date.
+- Application status.
+- View details action.
+
+When an administrator opens an application, show all submitted information and uploaded portfolio images.
+
+Provide these actions:
+
+### Approve
+- Confirm administrator permission.
+- Update application status to approved.
+- Record reviewer and review date.
+- Make the profile publicly searchable.
+- Notify the artisan.
+
+### Reject
+- Require a rejection reason.
+- Update application status to rejected.
+- Record reviewer and review date.
+- Notify the artisan.
+- Allow the artisan to edit and resubmit.
+
+### Suspend
+- Allow an authorised administrator to suspend an approved artisan.
+- Require a reason.
+- Remove the profile from public search.
+- Notify the artisan.
+
+### Reactivate
+- Allow an authorised administrator to reactivate an eligible suspended artisan.
+- Record the action.
+- Restore public visibility only if the profile remains approved and otherwise eligible.
+
+These operations must be enforced by trusted backend logic and Firestore Security Rules. A frontend button alone is not sufficient security.
+
+## Artisan Management
+
+Administrators should be able to:
+
+- Search artisans.
+- Filter by category.
+- Filter by location.
+- View profiles.
+- Edit permitted administrative information.
+- Suspend accounts.
+- Reactivate accounts.
+- Review application history.
+
+## Customer Management
+
+Administrators should be able to:
+
+- View registered customers.
+- Search customer records.
+- View account status.
+- Suspend or reactivate accounts where policy permits.
+
+Do not unnecessarily expose passwords or sensitive authentication information.
+
+## Category Management
+
+Administrators should be able to:
+
+- Create categories.
+- Edit categories.
+- Upload category images.
+- Activate categories.
+- Deactivate categories.
+
+## Reviews and Reports
+
+Allow administrators to:
+
+- Review customer feedback.
+- Hide or moderate inappropriate reviews.
+- View submitted reports.
+- Investigate reported artisans.
+- Update report status.
+- Record administrative decisions.
+
+## Featured Artisans
+
+Allow administrators to select approved artisans for featured placements.
+
+Store featured listing details with start and end dates.
+
+Automatically stop expired featured placements from appearing as active.
+
+## Announcements
+
+Allow administrators to create platform announcements and display them to relevant users.
+
+---
+
+# 11. DATABASE DESIGN
+
+Create the following Firestore collections with appropriate document structures.
+
+## users
+
+Fields:
+
+- uid
+- fullName
+- email
+- phoneNumber
+- role
+- profileImage
+- accountStatus
+- createdAt
+- updatedAt
+
+Roles:
+- admin
+- artisan
+- customer
+
+Account statuses should include appropriate active and suspended states.
+
+## artisans
+
+Fields:
+
+- artisanId
+- uid
+- fullName
+- phoneNumber
+- whatsappNumber
+- email
+- profileImage
+- categoryId
+- additionalSkills
+- experienceYears
+- description
+- state
+- lga
+- city
+- neighbourhood
+- street
+- portfolioImages
+- availabilityStatus
+- approvalStatus
+- rejectionReason
+- submittedAt
+- reviewedAt
+- reviewedBy
+- createdAt
+- updatedAt
+
+Approval statuses:
+- pending
+- approved
+- rejected
+- suspended
+
+## categories
+
+Fields:
+
+- categoryId
+- name
+- description
+- icon
+- image
+- active
+- createdAt
+- updatedAt
+
+## reviews
+
+Fields:
+
+- reviewId
+- artisanId
+- customerId
+- rating
+- reviewText
+- status
+- createdAt
+
+## reports
+
+Fields:
+
+- reportId
+- artisanId
+- customerId
+- reason
+- description
+- status
+- createdAt
+- updatedAt
+
+## savedArtisans
+
+Fields:
+
+- savedId
+- customerId
+- artisanId
+- createdAt
+
+## featuredArtisans
+
+Fields:
+
+- featuredId
+- artisanId
+- startDate
+- endDate
+- active
+- createdAt
+
+## notifications
+
+Fields:
+
+- notificationId
+- userId
+- title
+- message
+- read
+- createdAt
+
+## bookings
+
+Prepare a data model for future bookings, but do not present booking functionality as complete unless it has actually been implemented.
+
+Suggested fields:
+
+- bookingId
+- customerId
+- artisanId
+- serviceDescription
+- preferredDate
+- location
+- status
+- createdAt
+
+Create necessary Firestore indexes and explain any additional indexes required by combined filters.
+
+---
+
+# 12. SECURITY AND ACCESS CONTROL
+
+Implement proper Firebase Authentication, Firestore Security Rules and Firebase Storage Security Rules.
+
+Required security principles:
+
+1. Users can only update their own permitted profile fields.
+2. Artisans can only manage their own artisan records.
+3. Customers can only manage their own customer records and saved artisans.
+4. Customers cannot approve artisans.
+5. Artisans cannot approve themselves.
+6. Users cannot assign themselves the admin role.
+7. Only trusted administrators can review applications.
+8. Only approved and active artisan profiles can be read publicly.
+9. Private user information must not be publicly accessible.
+10. Portfolio and profile image uploads must be validated.
+11. Reviews and reports must be linked to authenticated users.
+12. Administrative actions must be recorded.
+13. Sensitive operations must use trusted server-side functions.
+14. Never trust a role or approval status supplied by the frontend.
+
+Provision administrator accounts using a trusted server-side process or Firebase custom claims. Do not create an unrestricted public administrator registration form.
+
+Provide the complete Firestore Security Rules and Storage Security Rules.
+
+Explain how to configure and test the rules before production.
+
+---
+
+# 13. USER INTERFACE AND DESIGN SYSTEM
+
+Create a professional and visually appealing Nigerian technology platform.
+
+## Suggested Colours
+
+Primary: Deep Navy Blue.
+
+Secondary: Teal or Green.
+
+Background: White and light grey.
+
+Text: Dark charcoal.
+
+Use colours consistently across the website.
+
+## Design Requirements
+
+- Clean modern layout.
+- Attractive typography.
+- Professional icons.
+- Consistent buttons.
+- Well-designed cards.
+- Clear forms.
+- Responsive navigation.
+- Proper spacing.
+- Accessible colour contrast.
+- Useful success and error messages.
+- Loading indicators.
+- Empty states.
+- Confirmation dialogs for important actions.
+
+The public website should look welcoming and trustworthy.
+
+The artisan dashboard should be practical and simple.
+
+The customer dashboard should be easy to navigate.
+
+The administrator dashboard should look like a professional management system.
+
+Do not make all dashboards visually identical. They should share the same design system but have role-appropriate navigation and functions.
+
+---
+
+# 14. NIGERIAN LOCATION DATA
+
+Initially support Rivers State and the following areas:
+
+- Port Harcourt
+- Obio/Akpor
+- Rumuokoro
+- Rumuodumaya
+- Choba
+- Woji
+- Elelenwo
+- Ada George
+- Trans Amadi
+- Rumuola
+- GRA
+- Eliozu
+- Rumuepirikom
+
+Use structured location records rather than one unstructured location field.
+
+Prepare the location architecture so more states, LGAs, cities and neighbourhoods can be added later.
+
+Do not claim to provide GPS tracking, live maps or accurate distance calculations unless implemented and tested.
+
+---
+
+# 15. REVENUE MODEL PREPARATION
+
+Prepare the architecture for future monetisation.
+
+Potential revenue features include:
+
+- Featured artisan placements.
+- Sponsored business advertisements.
+- Premium artisan profiles.
+- Subscription plans.
+- Business partnerships.
+- Promotional packages.
+
+Basic artisan registration and ordinary profile listings should initially be free.
+
+Do not implement payment collection or display paid subscription features as active unless the payment provider and backend have actually been configured and tested.
+
+Create an architecture that can accommodate a Nigerian payment gateway in a future phase.
+
+---
+
+# 16. SEO AND PERFORMANCE
+
+Implement:
+
+- Descriptive page titles.
+- Meta descriptions.
+- Search-engine-friendly URLs where practical.
+- Semantic HTML.
+- Image optimisation.
+- Lazy loading where appropriate.
+- Efficient Firestore queries.
+- Pagination.
+- Mobile responsiveness.
+- Accessible form labels.
+- Proper error handling.
+
+Public artisan profiles should have appropriate shareable metadata where supported by the application's rendering architecture.
+
+---
+
+# 17. TESTING REQUIREMENTS
+
+Create and test the following workflows.
+
+### Test 1: Customer Registration
+A visitor registers as a customer and can access the customer dashboard.
+
+### Test 2: Artisan Registration
+An artisan creates an account, completes a profile and submits it.
+
+Expected result: the application becomes Pending.
+
+### Test 3: Public Search Restriction
+A pending artisan must not appear in public search.
+
+### Test 4: Administrator Approval
+An authorised administrator approves the artisan.
+
+Expected result: the profile becomes publicly visible.
+
+### Test 5: Administrator Rejection
+An administrator rejects an application and supplies a reason.
+
+Expected result: the artisan can view the rejection reason and resubmit.
+
+### Test 6: Suspension
+An administrator suspends an approved artisan.
+
+Expected result: the profile disappears from public search.
+
+### Test 7: Customer Search
+A customer searches by category and location.
+
+Expected result: matching approved and active artisans are displayed.
+
+### Test 8: Artisan Contact
+A customer uses the telephone and WhatsApp contact buttons.
+
+Expected result: the appropriate contact action opens.
+
+### Test 9: Saved Artisans
+A customer saves an artisan.
+
+Expected result: the artisan appears in that customer's saved list only.
+
+### Test 10: Role Protection
+A customer attempts to access an administrator route.
+
+Expected result: access is denied.
+
+### Test 11: Data Protection
+An artisan attempts to modify another artisan's record.
+
+Expected result: the operation is denied.
+
+### Test 12: Mobile Responsiveness
+The public website and all dashboards are tested on mobile, tablet and desktop layouts.
+
+---
+
+# 18. REQUIRED PROJECT OUTPUTS
+
+Generate a complete and organised project.
+
+Provide:
+
+1. Complete React and TypeScript frontend.
+2. All public website pages.
+3. Separate artisan dashboard.
+4. Separate customer dashboard.
+5. Separate administrator dashboard.
+6. Firebase Authentication integration.
+7. Firestore database integration.
+8. Firebase Storage integration.
+9. Artisan registration and approval workflow.
+10. Search and filtering functionality.
+11. Customer favourites and reviews.
+12. Administrator management tools.
+13. Firestore Security Rules.
+14. Firebase Storage Security Rules.
+15. Backend functions for privileged actions where needed.
+16. Firebase configuration instructions.
+17. Required Firestore indexes.
+18. Environment variable example file.
+19. README documentation.
+20. Deployment instructions.
+21. Testing instructions.
+22. A list of any unfinished features and required external configuration.
+
+Organise the code into reusable components, pages, services, hooks, types, configuration and backend functions.
+
+Do not place the entire application in one oversized component.
+
+---
+
+# 19. IMPLEMENTATION INSTRUCTIONS
+
+Build the project in a structured order.
+
+**Stage 1:** Set up the application architecture, routing, design system and homepage.
+
+**Stage 2:** Implement Firebase configuration, authentication and role-based access.
+
+**Stage 3:** Build artisan registration, profile creation and application submission.
+
+**Stage 4:** Build the administrator dashboard and approval workflow.
+
+**Stage 5:** Build the artisan dashboard.
+
+**Stage 6:** Build the customer dashboard.
+
+**Stage 7:** Implement artisan search, location filtering and public profile pages.
+
+**Stage 8:** Implement favourites, reviews, reports and notifications.
+
+**Stage 9:** Implement security rules, backend validation and administrative audit records.
+
+**Stage 10:** Test the complete application and prepare deployment documentation.
+
+Do not skip the backend or approval workflow to focus only on the visual design.
+
+If you cannot complete every stage in one generation, complete the current stage properly, preserve the project structure, explain what remains, and continue from the existing code in subsequent steps. Do not replace previously implemented features with mockups or unrelated code.
+
+---
+
+# 20. FINAL QUALITY REQUIREMENT
+
+The finished NaijaArtisans application must be a genuine full-stack artisan discovery platform.
+
+It must have:
+
+- A professional public website.
+- Multiple working pages.
+- Real user registration and login.
+- Separate administrator, artisan and customer dashboards.
+- A working database.
+- Secure image uploads.
+- Functional search and filtering.
+- Administrator-controlled artisan approval.
+- Public visibility only for approved and active artisans.
+- Customer favourites, reviews and reports.
+- Role-based access control.
+- Responsive mobile and desktop layouts.
+
+Before declaring the project complete, run through the acceptance tests and report honestly which features work, which require Firebase configuration, and which remain incomplete.
+
+**Do not claim successful deployment, database connection, authentication or security testing unless those actions have actually been completed and verified.**
+
+The final product should communicate professionalism, trust, accessibility and convenience.
+
+**NAIJAARTISANS — Find Skilled Artisans Around You, Anytime, Anywhere.**

@@ -1,0 +1,6 @@
+{
+  "name": "NaijaArtisans",
+  "description": "Find Skilled Artisans Around You, Anytime, Anywhere. Connect with administrator-vetted skilled professionals across Port Harcourt, Rivers State, and Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

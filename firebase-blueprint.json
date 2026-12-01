@@ -1,0 +1,283 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup record granting elevated review and moderation permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered account profile storing role, contact information, and account status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phoneNumber": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["admin", "artisan", "customer"] },
+        "profileImage": { "type": "string", "maxLength": 1000 },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "phoneNumber", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "ArtisanProfile": {
+      "title": "ArtisanProfile",
+      "description": "Artisan business and trade profile subject to administrator approval before public listing.",
+      "type": "object",
+      "properties": {
+        "artisanId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phoneNumber": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "whatsappNumber": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "showEmailPublicly": { "type": "boolean" },
+        "profileImage": { "type": "string", "maxLength": 1000 },
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "occupation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "additionalSkills": { "type": "array" },
+        "experienceYears": { "type": "number" },
+        "description": { "type": "string", "minLength": 20, "maxLength": 1500 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "lga": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "neighbourhood": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "street": { "type": "string", "maxLength": 160 },
+        "portfolioImages": { "type": "array" },
+        "availabilityStatus": { "type": "string", "enum": ["available", "busy", "unavailable"] },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "rejectionReason": { "type": "string", "maxLength": 600 },
+        "suspensionReason": { "type": "string", "maxLength": 600 },
+        "profileViews": { "type": "number" },
+        "contactClicks": { "type": "number" },
+        "averageRating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "hasPendingRevision": { "type": "boolean" },
+        "pendingRevision": { "type": "object" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "artisanId",
+        "uid",
+        "fullName",
+        "phoneNumber",
+        "whatsappNumber",
+        "categoryId",
+        "occupation",
+        "experienceYears",
+        "description",
+        "state",
+        "lga",
+        "city",
+        "neighbourhood",
+        "availabilityStatus",
+        "approvalStatus",
+        "submittedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Service trade category managed by administrators.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "icon": { "type": "string", "maxLength": 60 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "name", "description", "icon", "active", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer rating and written feedback for an approved artisan.",
+      "type": "object",
+      "properties": {
+        "reviewId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artisanId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artisanName": { "type": "string", "maxLength": 120 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "reviewText": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["visible", "hidden", "flagged"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewId", "artisanId", "customerId", "customerName", "rating", "reviewText", "status", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Customer report against an artisan profile for administrator investigation.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artisanId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artisanName": { "type": "string", "maxLength": 120 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["open", "investigating", "resolved", "dismissed"] },
+        "adminDecision": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "artisanId", "customerId", "reason", "description", "status", "createdAt", "updatedAt"]
+    },
+    "SavedArtisan": {
+      "title": "SavedArtisan",
+      "description": "Customer bookmark linking an authenticated customer to an approved artisan.",
+      "type": "object",
+      "properties": {
+        "savedId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artisanId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["savedId", "customerId", "artisanId", "createdAt"]
+    },
+    "FeaturedArtisan": {
+      "title": "FeaturedArtisan",
+      "description": "Administrator-managed featured placement with explicit start and end dates.",
+      "type": "object",
+      "properties": {
+        "featuredId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artisanId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["featuredId", "artisanId", "startDate", "endDate", "active", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Per-user operational notification for application updates and alerts.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "title", "message", "read", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform announcement published by administrators for customers or artisans.",
+      "type": "object",
+      "properties": {
+        "announcementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "audience": { "type": "string", "enum": ["all", "artisans", "customers"] },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["announcementId", "title", "message", "audience", "active", "createdBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail recording administrative moderation decisions.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "reason": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "action", "targetType", "targetId", "actorUid", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Prepared booking schema for future phase scheduling.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artisanId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceDescription": { "type": "string", "maxLength": 800 },
+        "preferredDate": { "type": "string", "format": "date-time" },
+        "location": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["requested", "accepted", "declined", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "customerId", "artisanId", "serviceDescription", "preferredDate", "location", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin identity registry."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account records keyed by Firebase Auth UID."
+    },
+    "/artisans/{artisanId}": {
+      "schema": { "$ref": "#/entities/ArtisanProfile" },
+      "description": "Artisan profiles; publicly readable only when approvalStatus == 'approved'."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Trade categories for search and registration."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews keyed by deterministic {artisanId}_{customerId} ID to prevent duplicates."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Abuse and trust reports submitted by customers."
+    },
+    "/savedArtisans/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedArtisan" },
+      "description": "Customer saved artisan favourites keyed by {customerId}_{artisanId}."
+    },
+    "/featuredArtisans/{featuredId}": {
+      "schema": { "$ref": "#/entities/FeaturedArtisan" },
+      "description": "Featured artisan placements with active dates."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Platform announcements."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Administrator action audit trail."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Future-phase bookings collection."
+    }
+  }
+}
