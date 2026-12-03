@@ -78,6 +78,7 @@ export function AdminCustomersPage() {
                 <tr>
                   <th className="px-5 py-3.5">Full Name</th>
                   <th className="px-5 py-3.5">Email</th>
+                  <th className="px-5 py-3.5">Email Verification</th>
                   <th className="px-5 py-3.5">Phone</th>
                   <th className="px-5 py-3.5">Joined</th>
                   <th className="px-5 py-3.5">Status</th>
@@ -89,6 +90,15 @@ export function AdminCustomersPage() {
                   <tr key={c.uid}>
                     <td className="px-5 py-3.5 font-semibold text-navy-900">{c.fullName}</td>
                     <td className="px-5 py-3.5 text-slate-600">{c.email}</td>
+                    <td className="px-5 py-3.5 text-xs font-semibold">
+                      {c.emailVerified === true ? (
+                        <span className="text-emerald-700">Verified</span>
+                      ) : c.emailVerified === false ? (
+                        <span className="text-amber-700">Unverified</span>
+                      ) : (
+                        <span className="text-slate-400">Legacy</span>
+                      )}
+                    </td>
                     <td className="px-5 py-3.5 text-slate-600">{c.phoneNumber || '—'}</td>
                     <td className="px-5 py-3.5 text-xs text-slate-500 tabular-nums">
                       {formatTimestamp(c.createdAt)}

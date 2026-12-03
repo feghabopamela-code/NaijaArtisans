@@ -5,12 +5,13 @@ import { DashboardLayout } from '../../components/DashboardLayout';
 import { SEO } from '../../components/SEO';
 import { useAuth } from '../../context/AuthContext';
 import { useAdminWorkspace } from '../../hooks/useAdminWorkspace';
+import { formatTimestamp } from '../../lib/utils';
 import { adminReviewArtisan } from '../../services/firestoreService';
 import type { ArtisanProfile } from '../../types';
 
 export function AdminArtisansPage() {
   const { firebaseUser } = useAuth();
-  const { artisans, categories, loading, reload } = useAdminWorkspace();
+  const { users, artisans, categories, loading, reload } = useAdminWorkspace();
   const [queryText, setQueryText] = useState('');
   const [catFilter, setCatFilter] = useState('');
   const [locationFilter, setLocationFilter] = useState('');
@@ -19,6 +20,12 @@ export function AdminArtisansPage() {
     decision: 'suspended' | 'reactivated';
   } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const userByUid = new Map(users.map((u) => [u.uid, u]));
+  const artisanUids = new Set(artisans.map((a) => a.uid));
+  const preSubmissionArtisans = users.filter(
+    (u) => u.role === 'artisan' && !artisanUids.has(u.uid)
+  );
 
   const filtered = artisans.filter((a) => {
     if (catFilter && a.categoryId !== catFilter) return false;
@@ -110,50 +117,111 @@ export function AdminArtisansPage() {
                   <th className="px-5 py-3.5">Name</th>
                   <th className="px-5 py-3.5">Category &amp; Trade</th>
                   <th className="px-5 py-3.5">Location</th>
+                  <th className="px-5 py-3.5">Email Status</th>
                   <th className="px-5 py-3.5">Status</th>
                   <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filtered.map((a) => (
-                  <tr key={a.artisanId}>
-                    <td className="px-5 py-3.5 font-semibold text-navy-900">{a.fullName}</td>
-                    <td className="px-5 py-3.5 text-slate-700">
-                      {a.occupation} · {a.categoryName}
-                    </td>
-                    <td className="px-5 py-3.5 text-slate-600">
-                      {a.neighbourhood}, {a.lga}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs font-semibold capitalize">
-                      {a.approvalStatus}
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      {a.approvalStatus === 'approved' && (
-                        <button
-                          type="button"
-                          onClick={() => setTarget({ artisan: a, decision: 'suspended' })}
-                          className="px-3 py-1.5 text-xs font-semibold text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-50 cursor-pointer"
-                        >
-                          Suspend
-                        </button>
+                {filtered.map((a) => {
+                  const account = userByUid.get(a.uid);
+                  return (
+                    <tr key={a.artisanId}>
+                      <td className="px-5 py-3.5 font-semibold text-navy-900">{a.fullName}</td>
+                      <td className="px-5 py-3.5 text-slate-700">
+                        {a.occupation} · {a.categoryName}
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-600">
+                        {a.neighbourhood}, {a.lga}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-semibold">
+                        {account?.emailVerified === true ? (
+                          <span className="text-emerald-700">Verified</span>
+                        ) : account?.emailVerified === false ? (
+                          <span className="text-amber-700">Unverified</span>
+                        ) : (
+                          <span className="text-slate-400">Legacy</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-semibold capitalize">
+                        {a.approvalStatus}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        {a.approvalStatus === 'approved' && (
+                          <button
+                            type="button"
+                            onClick={() => setTarget({ artisan: a, decision: 'suspended' })}
+                            className="px-3 py-1.5 text-xs font-semibold text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-50 cursor-pointer"
+                          >
+                            Suspend
+                          </button>
+                        )}
+                        {a.approvalStatus === 'suspended' && (
+                          <button
+                            type="button"
+                            onClick={() => setTarget({ artisan: a, decision: 'reactivated' })}
+                            className="px-3 py-1.5 text-xs font-semibold text-teal-700 border border-teal-200 rounded-lg hover:bg-teal-50 cursor-pointer"
+                          >
+                            Reactivate
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {!loading && preSubmissionArtisans.length > 0 && (
+        <div className="mt-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200">
+            <h2 className="text-sm font-bold text-navy-900">
+              Artisan Accounts Awaiting Profile Submission ({preSubmissionArtisans.length})
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Registered artisan accounts that have not yet submitted a trade profile (including
+              unverified email signups).
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th className="px-5 py-3">Full Name</th>
+                  <th className="px-5 py-3">Email</th>
+                  <th className="px-5 py-3">Email Status</th>
+                  <th className="px-5 py-3">Approval</th>
+                  <th className="px-5 py-3">Registered</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {preSubmissionArtisans.map((u) => (
+                  <tr key={u.uid}>
+                    <td className="px-5 py-3 font-semibold text-navy-900">{u.fullName}</td>
+                    <td className="px-5 py-3 text-slate-600">{u.email}</td>
+                    <td className="px-5 py-3 text-xs font-semibold">
+                      {u.emailVerified === true ? (
+                        <span className="text-emerald-700">Verified</span>
+                      ) : (
+                        <span className="text-amber-700">Unverified</span>
                       )}
-                      {a.approvalStatus === 'suspended' && (
-                        <button
-                          type="button"
-                          onClick={() => setTarget({ artisan: a, decision: 'reactivated' })}
-                          className="px-3 py-1.5 text-xs font-semibold text-teal-700 border border-teal-200 rounded-lg hover:bg-teal-50 cursor-pointer"
-                        >
-                          Reactivate
-                        </button>
-                      )}
+                    </td>
+                    <td className="px-5 py-3 text-xs font-semibold capitalize text-amber-700">
+                      {u.approvalStatus || 'pending'}
+                    </td>
+                    <td className="px-5 py-3 text-xs text-slate-500 tabular-nums">
+                      {formatTimestamp(u.createdAt)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <ConfirmDialog
         open={Boolean(target)}

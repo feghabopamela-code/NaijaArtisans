@@ -187,7 +187,12 @@ export function ArtisanProfileForm({
     }
   };
 
+  const isSuspended = existingProfile?.approvalStatus === 'suspended';
+
   const validateForm = (): string | null => {
+    if (isSuspended) {
+      return 'Your artisan profile is currently suspended and cannot be resubmitted until reviewed by an administrator.';
+    }
     if (!emailVerified) {
       return 'Please verify your email address before submitting your artisan profile.';
     }
@@ -401,6 +406,18 @@ export function ArtisanProfileForm({
       {error && (
         <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-lg">
           {error}
+        </div>
+      )}
+
+      {isSuspended && (
+        <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-900 text-xs rounded-lg">
+          Your artisan listing is currently suspended ({existingProfile?.suspensionReason || 'Administrator review'}). Your account has not been deleted; please contact support to request reactivation.
+        </div>
+      )}
+
+      {!emailVerified && !isSuspended && (
+        <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-950 text-xs rounded-lg">
+          You can complete your details below now. Verify your email address using the banner above before submitting your profile for administrator approval.
         </div>
       )}
 
@@ -773,7 +790,7 @@ export function ArtisanProfileForm({
       <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <button
           type="submit"
-          disabled={uploadingAvatar || uploadingPortfolio}
+          disabled={uploadingAvatar || uploadingPortfolio || isSuspended}
           className="px-5 py-2.5 text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
         >
           Review Application

@@ -41,6 +41,8 @@ export interface UserProfile {
   role: UserRole;
   profileImage?: string;
   accountStatus: AccountStatus;
+  emailVerified?: boolean;
+  approvalStatus?: ApprovalStatus;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

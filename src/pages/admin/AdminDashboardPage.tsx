@@ -19,6 +19,11 @@ export function AdminDashboardPage() {
   const { users, artisans, reviews, reports, auditLogs, loading } = useAdminWorkspace();
 
   const totalCustomers = users.filter((u) => u.role === 'customer').length;
+  const totalRegisteredArtisans = new Set([
+    ...artisans.map((a) => a.uid),
+    ...users.filter((u) => u.role === 'artisan').map((u) => u.uid),
+  ]).size;
+  const unverifiedEmailCount = users.filter((u) => u.emailVerified === false).length;
   const pendingCount = artisans.filter((a) => a.approvalStatus === 'pending').length;
   const approvedCount = artisans.filter((a) => a.approvalStatus === 'approved').length;
   const rejectedCount = artisans.filter((a) => a.approvalStatus === 'rejected').length;
@@ -29,8 +34,9 @@ export function AdminDashboardPage() {
 
   const stats = [
     { label: 'Total Users', value: users.length, icon: Users },
-    { label: 'Total Artisans', value: artisans.length, icon: Briefcase },
+    { label: 'Total Registered Artisans', value: totalRegisteredArtisans, icon: Briefcase },
     { label: 'Total Customers', value: totalCustomers, icon: Users },
+    { label: 'Unverified Email Accounts', value: unverifiedEmailCount, icon: ShieldAlert },
     { label: 'Pending Applications', value: pendingCount, icon: Clock },
     { label: 'Approved Artisans', value: approvedCount, icon: CheckCircle2 },
     { label: 'Rejected Applications', value: rejectedCount, icon: XCircle },

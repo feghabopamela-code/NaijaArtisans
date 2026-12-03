@@ -9,9 +9,10 @@ dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const APP_ROOT = path.basename(__dirname) === 'dist' ? path.resolve(__dirname, '..') : __dirname;
 
 const PORT = Number(process.env.PORT) || 3000;
-const UPLOAD_ROOT = path.resolve(__dirname, 'public', 'uploads');
+const UPLOAD_ROOT = path.resolve(APP_ROOT, 'public', 'uploads');
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024; // 3 MB
 
 if (!fs.existsSync(UPLOAD_ROOT)) {
@@ -25,7 +26,7 @@ interface FirebaseAppletConfig {
 
 function getFirebaseApiKey(): string | null {
   try {
-    const configPath = path.resolve(__dirname, 'firebase-applet-config.json');
+    const configPath = path.resolve(APP_ROOT, 'firebase-applet-config.json');
     if (fs.existsSync(configPath)) {
       const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8')) as FirebaseAppletConfig;
       if (parsed.apiKey) return parsed.apiKey;
@@ -171,7 +172,7 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distDir = path.resolve(APP_ROOT, 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));

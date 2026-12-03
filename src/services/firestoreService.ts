@@ -377,6 +377,12 @@ export async function resubmitArtisanApplication(
       updatedAt: serverTimestamp(),
     };
     await updateDoc(doc(db, 'artisans', artisanId), payload);
+    if (currentStatus === 'rejected') {
+      await updateDoc(doc(db, 'users', artisanId), {
+        approvalStatus: 'pending',
+        updatedAt: serverTimestamp(),
+      }).catch(() => undefined);
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -430,6 +436,10 @@ export async function adminReviewArtisan(params: {
     }
 
     await updateDoc(doc(db, 'artisans', artisan.artisanId), updatePayload);
+    await updateDoc(doc(db, 'users', artisan.uid), {
+      approvalStatus: targetStatus,
+      updatedAt: serverTimestamp(),
+    }).catch(() => undefined);
 
     const notifTitleMap: Record<typeof decision, string> = {
       approved: 'Application Approved — Profile Now Live',

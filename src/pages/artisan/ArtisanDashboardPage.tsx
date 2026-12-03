@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   Bell,
@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   XCircle,
 } from 'lucide-react';
+import type { ArtisanProfilePrefill } from '../../components/ArtisanProfileForm';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { SEO } from '../../components/SEO';
 import { useAuth } from '../../context/AuthContext';
@@ -16,8 +17,11 @@ import { useArtisanWorkspace } from '../../hooks/useArtisanWorkspace';
 import { computeProfileCompletion, formatTimestamp } from '../../lib/utils';
 
 export function ArtisanDashboardPage() {
-  const { userProfile } = useAuth();
+  const { userProfile, emailVerified } = useAuth();
   const { artisan, notifications, announcements, loading } = useArtisanWorkspace();
+  const location = useLocation();
+  const prefill = (location.state as { prefill?: ArtisanProfilePrefill } | null)?.prefill || null;
+  const profileLinkState = prefill ? { prefill } : undefined;
   const completion = computeProfileCompletion(artisan);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -41,30 +45,46 @@ export function ArtisanDashboardPage() {
           {!artisan ? (
             <div className="bg-navy-900 text-white rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold">Complete Your Artisan Profile</h2>
+                <h2 className="text-lg font-bold">
+                  {emailVerified
+                    ? 'Complete Your Artisan Profile'
+                    : 'Verify Email & Complete Your Artisan Profile'}
+                </h2>
                 <p className="text-sm text-slate-300 mt-1">
-                  Submit your trade details, location, and portfolio photos so administrators can
-                  approve your profile for public discovery.
+                  {emailVerified
+                    ? 'Your application is awaiting profile details and administrator approval. Submit your trade details, location, and portfolio photos so administrators can approve your listing.'
+                    : 'Your NaijaArtisans account is active. Please verify your email address above, then complete and submit your artisan profile for administrator review.'}
                 </p>
               </div>
               <Link
                 to="/artisan/profile"
+                state={profileLinkState}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-teal-600 hover:bg-teal-500 text-white rounded-lg whitespace-nowrap shrink-0"
               >
-                Create Profile
+                {emailVerified ? 'Complete Profile' : 'Preview Profile Form'}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           ) : artisan.approvalStatus === 'pending' ? (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-start gap-3">
-              <Clock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                <h2 className="text-sm font-bold text-amber-950">Application Pending Review</h2>
-                <p className="text-xs text-amber-900 mt-1">
-                  Your profile is awaiting administrator approval and is not yet visible in public
-                  search. Submitted {formatTimestamp(artisan.submittedAt)}.
-                </p>
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <Clock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <h2 className="text-sm font-bold text-amber-950">Application Pending Review</h2>
+                  <p className="text-xs text-amber-900 mt-1">
+                    Your application is awaiting administrator approval. You can continue editing
+                    permitted profile information while your listing remains hidden from public
+                    search. Submitted {formatTimestamp(artisan.submittedAt)}.
+                  </p>
+                </div>
               </div>
+              <Link
+                to="/artisan/profile"
+                state={profileLinkState}
+                className="px-4 py-2 text-xs font-semibold bg-amber-700 text-white rounded-lg hover:bg-amber-800 whitespace-nowrap shrink-0"
+              >
+                Edit Profile
+              </Link>
             </div>
           ) : artisan.approvalStatus === 'rejected' ? (
             <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -79,21 +99,31 @@ export function ArtisanDashboardPage() {
               </div>
               <Link
                 to="/artisan/profile"
-                className="px-4 py-2 text-xs font-semibold bg-rose-700 text-white rounded-lg whitespace-nowrap"
+                state={profileLinkState}
+                className="px-4 py-2 text-xs font-semibold bg-rose-700 text-white rounded-lg whitespace-nowrap shrink-0"
               >
                 Edit &amp; Resubmit
               </Link>
             </div>
           ) : artisan.approvalStatus === 'suspended' ? (
-            <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex items-start gap-3">
-              <ShieldAlert className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
-              <div>
-                <h2 className="text-sm font-bold text-rose-950">Profile Suspended</h2>
-                <p className="text-xs text-rose-900 mt-1">
-                  Your profile has been hidden from public search. Reason:{' '}
-                  {artisan.suspensionReason || 'Administrator review.'}
-                </p>
+            <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <ShieldAlert className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+                <div>
+                  <h2 className="text-sm font-bold text-rose-950">Profile Suspended</h2>
+                  <p className="text-xs text-rose-900 mt-1">
+                    Your artisan listing has been hidden from public search and platform updates are
+                    paused, though your account remains intact. Reason:{' '}
+                    {artisan.suspensionReason || 'Administrator review.'}
+                  </p>
+                </div>
               </div>
+              <Link
+                to="/contact"
+                className="px-4 py-2 text-xs font-semibold bg-navy-900 text-white rounded-lg whitespace-nowrap shrink-0"
+              >
+                Contact Support
+              </Link>
             </div>
           ) : (
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -133,10 +163,15 @@ export function ArtisanDashboardPage() {
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs font-medium text-slate-500">Application Status</p>
               <p className="text-2xl font-bold text-navy-900 mt-1 capitalize">
-                {artisan ? artisan.approvalStatus : 'Not Submitted'}
+                {artisan
+                  ? artisan.approvalStatus
+                  : userProfile?.approvalStatus || 'pending'}
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                Availability: <span className="capitalize">{artisan?.availabilityStatus || '—'}</span>
+                Email:{' '}
+                <span className={emailVerified ? 'text-emerald-700 font-medium' : 'text-amber-700 font-medium'}>
+                  {emailVerified ? 'Verified' : 'Unverified'}
+                </span>
               </p>
             </div>
 
@@ -164,6 +199,7 @@ export function ArtisanDashboardPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Link
                   to="/artisan/profile"
+                  state={profileLinkState}
                   className="p-4 border border-slate-200 rounded-lg hover:border-teal-600 transition-colors"
                 >
                   <p className="text-sm font-bold text-navy-900">Edit Profile Details</p>

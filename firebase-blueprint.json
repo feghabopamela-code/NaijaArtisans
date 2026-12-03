@@ -24,6 +24,8 @@
         "role": { "type": "string", "enum": ["admin", "artisan", "customer"] },
         "profileImage": { "type": "string", "maxLength": 1000 },
         "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "emailVerified": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

@@ -1,6 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Briefcase, Plus, Trash2, UserCheck } from 'lucide-react';
+import {
+  AlertCircle,
+  Briefcase,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  MailCheck,
+  Plus,
+  RefreshCw,
+  Trash2,
+  UserCheck,
+} from 'lucide-react';
 import type { ArtisanProfilePrefill } from '../../components/ArtisanProfileForm';
 import { PublicLayout } from '../../components/PublicLayout';
 import { SEO } from '../../components/SEO';
@@ -15,7 +26,16 @@ import {
   DEFAULT_CATEGORIES,
   NIGERIA_LOCATIONS,
   type Category,
+  type UserRole,
 } from '../../types';
+
+interface RegistrationConfirmationState {
+  role: UserRole;
+  email: string;
+  verificationSent: boolean;
+  verificationError?: string;
+  prefill: ArtisanProfilePrefill | null;
+}
 
 export function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -27,6 +47,8 @@ export function RegisterPage() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Artisan trade details & skills
   const [categories, setCategories] = useState<Category[]>(() =>
@@ -48,13 +70,23 @@ export function RegisterPage() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [confirmation, setConfirmation] = useState<RegistrationConfirmationState | null>(null);
+  const [resendBusy, setResendBusy] = useState(false);
+  const [refreshBusy, setRefreshBusy] = useState(false);
+  const [resendFeedback, setResendFeedback] = useState<{ text: string; isError: boolean } | null>(
+    null
+  );
 
   const {
     firebaseUser,
     userProfile,
+    emailVerified,
+    resendCooldown,
     registerWithEmail,
     loginWithGoogle,
     upgradeToArtisan,
+    resendVerificationEmail,
+    refreshAuthAndProfile,
     logout,
   } = useAuth();
   const navigate = useNavigate();
@@ -182,6 +214,7 @@ export function RegisterPage() {
 
   const handleEmailRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setError('');
     if (fullName.trim().length < 2) {
       setError('Please enter your full name.');
@@ -220,36 +253,84 @@ export function RegisterPage() {
 
     setBusy(true);
     try {
-      const profile = await registerWithEmail({
+      const outcome = await registerWithEmail({
         fullName,
         email,
         phoneNumber,
         password,
         role: accountType,
       });
-      if (accountType === 'artisan') {
-        navigate('/artisan/profile', {
-          replace: true,
-          state: { prefill: buildPrefill(profile.fullName, profile.phoneNumber) },
-        });
-        return;
-      }
-      const target =
-        profile.role === 'admin' ? '/admin/dashboard' : '/customer/dashboard';
-      navigate(target, { replace: true });
+
+      const prefill =
+        accountType === 'artisan'
+          ? buildPrefill(outcome.profile.fullName, outcome.profile.phoneNumber)
+          : null;
+
+      setConfirmation({
+        role: outcome.profile.role,
+        email: outcome.profile.email || email.trim(),
+        verificationSent: outcome.verificationSent,
+        verificationError: outcome.verificationError,
+        prefill,
+      });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('operation-not-allowed')) {
-        setError(
-          'Email/Password registration is not yet enabled in Firebase Console. Please use Continue with Google below or enable Email/Password authentication in Firebase Console.'
-        );
-      } else if (msg.includes('email-already-in-use')) {
-        setError('An account with this email already exists. Please sign in instead.');
-      } else {
-        setError(msg || 'Registration failed. Please check your details and try again.');
-      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Registration failed. Please check your details and try again.'
+      );
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleResendFromConfirmation = async () => {
+    setResendBusy(true);
+    setResendFeedback(null);
+    try {
+      const res = await resendVerificationEmail();
+      if (res.sent) {
+        setConfirmation((prev) =>
+          prev ? { ...prev, verificationSent: true, verificationError: undefined } : prev
+        );
+        setResendFeedback({
+          text: 'Verification email sent. Please check your inbox and spam folder.',
+          isError: false,
+        });
+      } else {
+        setResendFeedback({
+          text: res.error || 'Unable to resend verification email right now.',
+          isError: true,
+        });
+      }
+    } finally {
+      setResendBusy(false);
+    }
+  };
+
+  const handleRefreshFromConfirmation = async () => {
+    setRefreshBusy(true);
+    setResendFeedback(null);
+    try {
+      const verified = await refreshAuthAndProfile();
+      if (verified) {
+        setResendFeedback({
+          text: 'Your email address is now verified. You can proceed to your dashboard.',
+          isError: false,
+        });
+      } else {
+        setResendFeedback({
+          text: 'Email is not verified yet. Please click the verification link in your email first.',
+          isError: true,
+        });
+      }
+    } catch {
+      setResendFeedback({
+        text: 'Unable to refresh verification status right now. Please try again.',
+        isError: true,
+      });
+    } finally {
+      setRefreshBusy(false);
     }
   };
 
@@ -321,6 +402,141 @@ export function RegisterPage() {
     }
   };
 
+  if (confirmation) {
+    const dashboardPath =
+      confirmation.role === 'artisan'
+        ? '/artisan/dashboard'
+        : confirmation.role === 'admin'
+          ? '/admin/dashboard'
+          : '/customer/dashboard';
+    const dashboardButtonLabel =
+      confirmation.role === 'artisan'
+        ? 'Go to Artisan Dashboard'
+        : confirmation.role === 'admin'
+          ? 'Go to Admin Dashboard'
+          : 'Go to Customer Dashboard';
+
+    return (
+      <PublicLayout>
+        <SEO title="Registration Confirmation" />
+        <div className="max-w-xl mx-auto px-4 py-14">
+          <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-7 h-7 text-teal-600 shrink-0 mt-0.5" />
+              <div>
+                <h1 className="font-display text-2xl font-bold text-navy-900">Account Created</h1>
+                <p className="text-sm text-slate-700 mt-2 leading-relaxed">
+                  {confirmation.role === 'artisan'
+                    ? 'Your NaijaArtisans account has been created successfully. Please check your email to verify your email address. You can access your artisan dashboard to complete your profile while your application awaits administrator approval.'
+                    : 'Your NaijaArtisans account has been created successfully. Please check your email to verify your email address and access your dashboard.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5 text-xs">
+              <p className="text-slate-600">
+                Registered email:{' '}
+                <span className="font-semibold text-navy-900">{confirmation.email}</span>
+              </p>
+              <p className="text-slate-600">
+                Verification status:{' '}
+                <span
+                  className={`font-semibold ${
+                    emailVerified ? 'text-emerald-700' : 'text-amber-700'
+                  }`}
+                >
+                  {emailVerified ? 'Verified' : 'Unverified'}
+                </span>
+              </p>
+            </div>
+
+            {confirmation.verificationSent ? (
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs rounded-lg flex items-start gap-2">
+                <MailCheck className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Verification email requested for{' '}
+                  <span className="font-semibold">{confirmation.email}</span>. Check your inbox and
+                  spam/junk folder for the verification link.
+                </span>
+              </div>
+            ) : (
+              <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Verification email could not be sent automatically:{' '}
+                  {confirmation.verificationError ||
+                    'Firebase Authentication declined the email request.'}{' '}
+                  Please use Resend Verification Email below.
+                </span>
+              </div>
+            )}
+
+            {resendFeedback && (
+              <div
+                className={`p-3 rounded-lg text-xs font-medium border ${
+                  resendFeedback.isError
+                    ? 'bg-rose-50 border-rose-200 text-rose-800'
+                    : 'bg-teal-50 border-teal-200 text-teal-900'
+                }`}
+              >
+                {resendFeedback.text}
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(dashboardPath, {
+                    replace: true,
+                    state: confirmation.prefill ? { prefill: confirmation.prefill } : undefined,
+                  })
+                }
+                className="flex-1 min-w-[200px] py-2.5 px-4 text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors cursor-pointer"
+              >
+                {dashboardButtonLabel}
+              </button>
+
+              {!emailVerified && (
+                <button
+                  type="button"
+                  disabled={resendBusy || resendCooldown > 0}
+                  onClick={() => void handleResendFromConfirmation()}
+                  className="py-2.5 px-4 text-sm font-semibold border border-slate-300 text-navy-900 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed tabular-nums"
+                >
+                  {resendBusy
+                    ? 'Sending...'
+                    : resendCooldown > 0
+                      ? `Resend Verification Email (${resendCooldown}s)`
+                      : 'Resend Verification Email'}
+                </button>
+              )}
+
+              {!emailVerified && (
+                <button
+                  type="button"
+                  disabled={refreshBusy}
+                  onClick={() => void handleRefreshFromConfirmation()}
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-4 h-4 ${refreshBusy ? 'animate-spin' : ''}`} />
+                  {refreshBusy ? 'Checking...' : "I've Verified"}
+                </button>
+              )}
+
+              <Link
+                to="/login"
+                className="py-2.5 px-4 text-sm font-medium text-center border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors"
+              >
+                Back to Login
+              </Link>
+            </div>
+          </div>
+        </div>
+      </PublicLayout>
+    );
+  }
+
   return (
     <PublicLayout>
       <SEO
@@ -367,8 +583,13 @@ export function RegisterPage() {
           </div>
 
           {error && (
-            <div className="mt-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg">
-              {error}
+            <div className="mt-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg space-y-1.5">
+              <p>{error}</p>
+              {error.toLowerCase().includes('already exists') && (
+                <Link to="/login" className="inline-block font-semibold text-navy-900 underline">
+                  Sign in to your existing account
+                </Link>
+              )}
             </div>
           )}
 
@@ -471,29 +692,53 @@ export function RegisterPage() {
                   <label htmlFor="reg-pass" className="block text-xs font-semibold text-slate-700 mb-1">
                     Password <span className="text-rose-600">*</span>
                   </label>
-                  <input
-                    id="reg-pass"
-                    type="password"
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 focus:outline-none"
-                  />
+                  <div className="relative">
+                    <input
+                      id="reg-pass"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-navy-900 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label htmlFor="reg-confirm" className="block text-xs font-semibold text-slate-700 mb-1">
                     Confirm Password <span className="text-rose-600">*</span>
                   </label>
-                  <input
-                    id="reg-confirm"
-                    type="password"
-                    required
-                    minLength={6}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 focus:outline-none"
-                  />
+                  <div className="relative">
+                    <input
+                      id="reg-confirm"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-navy-900 cursor-pointer"
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -503,8 +748,8 @@ export function RegisterPage() {
                 <div>
                   <h2 className="text-sm font-bold text-navy-900">Artisan Details &amp; Skills</h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Provide your trade, skills, and Rivers State coverage area. You can add profile
-                    and work photos on the next screen.
+                    Provide your trade, skills, and Rivers State coverage area. After verifying your
+                    email, you can complete and submit your profile from your dashboard.
                   </p>
                 </div>
 
@@ -778,7 +1023,7 @@ export function RegisterPage() {
               {busy
                 ? 'Creating Account...'
                 : accountType === 'artisan'
-                  ? 'Create Artisan Account & Continue to Profile'
+                  ? 'Create Artisan Account'
                   : 'Create Customer Account'}
             </button>
           </form>

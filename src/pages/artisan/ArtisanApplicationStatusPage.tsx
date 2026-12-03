@@ -61,9 +61,9 @@ export function ArtisanApplicationStatusPage() {
 
           {artisan.approvalStatus === 'pending' && (
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-950">
-              Your profile has been submitted successfully and is awaiting administrator approval.
-              You will be notified when your application has been reviewed. While pending, your
-              profile does not appear in public search.
+              Your application is awaiting administrator approval. You will be notified when your
+              application has been reviewed, and you may edit permitted profile details in the
+              meantime. While pending, your profile does not appear in public search.
             </div>
           )}
 

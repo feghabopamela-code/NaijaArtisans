@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { PublicLayout } from '../../components/PublicLayout';
 import { SEO } from '../../components/SEO';
 import { useAuth } from '../../context/AuthContext';
@@ -13,13 +13,23 @@ function routeForRole(role?: UserRole | null): string {
 }
 
 export function LoginPage() {
-  const { loginWithEmail, loginWithGoogle, requestPasswordReset } = useAuth();
+  const {
+    firebaseUser,
+    userProfile,
+    role,
+    emailVerified,
+    loginWithEmail,
+    loginWithGoogle,
+    requestPasswordReset,
+    logout,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const fromPath = (location.state as { from?: string } | null)?.from;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [resetMode, setResetMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -35,14 +45,11 @@ export function LoginPage() {
       const target = fromPath && fromPath !== '/login' ? fromPath : routeForRole(profile?.role);
       navigate(target, { replace: true });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('operation-not-allowed')) {
-        setError(
-          'Email/Password sign-in is not yet enabled in the Firebase Console. Please use Google Sign-In below or enable Email/Password provider in Firebase Authentication.'
-        );
-      } else {
-        setError('Invalid email or password. Please check your credentials and try again.');
-      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Invalid email or password. Please check your credentials and try again.'
+      );
     } finally {
       setBusy(false);
     }
@@ -73,9 +80,13 @@ export function LoginPage() {
     setMessage('');
     try {
       await requestPasswordReset(email);
-      setMessage('Password reset link sent. Please check your inbox.');
-    } catch {
-      setError('Unable to send password reset email. Verify the address and try again.');
+      setMessage('Password reset link sent. Please check your inbox and spam folder.');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to send password reset email. Verify the address and try again.'
+      );
     } finally {
       setBusy(false);
     }
@@ -95,6 +106,34 @@ export function LoginPage() {
               ? 'Enter your email address to receive a password reset link.'
               : 'Access your Customer, Artisan, or Administrator dashboard.'}
           </p>
+
+          {firebaseUser && userProfile && (
+            <div className="mt-4 p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-2">
+              <p className="text-slate-700">
+                Signed in as <span className="font-semibold text-navy-900">{firebaseUser.email}</span>{' '}
+                ({userProfile.role} ·{' '}
+                <span className={emailVerified ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}>
+                  {emailVerified ? 'Email Verified' : 'Email Unverified'}
+                </span>
+                )
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to={routeForRole(role)}
+                  className="font-semibold text-teal-700 hover:underline"
+                >
+                  Open Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className="font-medium text-slate-600 hover:text-navy-900 cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="mt-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg">
@@ -189,12 +228,20 @@ export function LoginPage() {
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       id="login-password"
-                      type="password"
+                      type={showPassword ? 'text' : 'password'}
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 focus:outline-none"
+                      className="w-full pl-9 pr-10 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 focus:outline-none"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-navy-900 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
                 </div>
 

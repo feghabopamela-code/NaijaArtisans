@@ -77,7 +77,7 @@ service cloud.firestore {
 
     function isValidUser(data, userId) {
       return data.keys().hasAll(['uid', 'fullName', 'email', 'phoneNumber', 'role', 'accountStatus', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'fullName', 'email', 'phoneNumber', 'role', 'profileImage', 'accountStatus', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'fullName', 'email', 'phoneNumber', 'role', 'profileImage', 'accountStatus', 'emailVerified', 'approvalStatus', 'createdAt', 'updatedAt']) &&
         isValidId(data.uid) &&
         data.uid == userId &&
         isNonEmptyString(data.fullName, 2, 120) &&
@@ -86,6 +86,8 @@ service cloud.firestore {
         data.role in ['admin', 'artisan', 'customer'] &&
         data.accountStatus in ['active', 'suspended'] &&
         isOptionalString(data, 'profileImage', 1000) &&
+        (!('emailVerified' in data) || data.emailVerified is bool) &&
+        (!('approvalStatus' in data) || data.approvalStatus in ['pending', 'approved', 'rejected', 'suspended']) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -294,6 +296,8 @@ service cloud.firestore {
         incoming().accountStatus == 'active' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
+        (!('emailVerified' in incoming()) || incoming().emailVerified == request.auth.token.email_verified) &&
+        (!('approvalStatus' in incoming()) || (incoming().role == 'artisan' && incoming().approvalStatus == 'pending') || isAdmin()) &&
         (
           (incoming().role in ['customer', 'artisan']) ||
           (incoming().role == 'admin' && isAdmin())
@@ -310,16 +314,32 @@ service cloud.firestore {
           (
             isOwner(userId) &&
             incoming().accountStatus == existing().accountStatus &&
+            (!('emailVerified' in incoming()) || incoming().emailVerified == request.auth.token.email_verified) &&
             (
               (
                 incoming().role == existing().role &&
-                incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phoneNumber', 'profileImage', 'updatedAt'])
+                ((!('approvalStatus' in incoming()) && !('approvalStatus' in existing())) || ('approvalStatus' in incoming() && 'approvalStatus' in existing() && incoming().approvalStatus == existing().approvalStatus)) &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phoneNumber', 'profileImage', 'emailVerified', 'updatedAt'])
+              ) ||
+              (
+                incoming().role == existing().role &&
+                ((!('approvalStatus' in incoming()) && !('approvalStatus' in existing())) || ('approvalStatus' in incoming() && 'approvalStatus' in existing() && incoming().approvalStatus == existing().approvalStatus)) &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['emailVerified', 'updatedAt'])
               ) ||
               (
                 existing().role == 'customer' &&
                 existing().accountStatus == 'active' &&
                 incoming().role == 'artisan' &&
-                incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt'])
+                (!('approvalStatus' in incoming()) || incoming().approvalStatus == 'pending') &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['role', 'approvalStatus', 'emailVerified', 'updatedAt'])
+              ) ||
+              (
+                existing().role == 'artisan' &&
+                ('approvalStatus' in existing()) &&
+                existing().approvalStatus == 'rejected' &&
+                incoming().role == existing().role &&
+                incoming().approvalStatus == 'pending' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['approvalStatus', 'updatedAt'])
               )
             )
           )
